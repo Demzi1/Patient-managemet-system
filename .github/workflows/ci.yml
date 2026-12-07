@@ -51,6 +51,9 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v6
 
+      - name: Set repository name to lowercase
+        run: echo "IMAGE_REPOSITORY=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
       - name: Log in to GHCR
         uses: docker/login-action@v4
         with:
@@ -63,32 +66,32 @@ jobs:
         with:
           context: ./patient-service
           push: true
-          tags: ghcr.io/${{ github.repository }}/patient-service:${{ github.sha }}
+          tags: ghcr.io/${{ env.IMAGE_REPOSITORY }}/patient-service:${{ github.sha }}
 
       - name: Build and push billing-service
         uses: docker/build-push-action@v7
         with:
           context: ./billing-service
           push: true
-          tags: ghcr.io/${{ github.repository }}/billing-service:${{ github.sha }}
+          tags: ghcr.io/${{ env.IMAGE_REPOSITORY }}/billing-service:${{ github.sha }}
 
       - name: Build and push auth-service
         uses: docker/build-push-action@v7
         with:
           context: ./auth-service
           push: true
-          tags: ghcr.io/${{ github.repository }}/auth-service:${{ github.sha }}
+          tags: ghcr.io/${{ env.IMAGE_REPOSITORY }}/auth-service:${{ github.sha }}
 
       - name: Build and push analytic-service
         uses: docker/build-push-action@v7
         with:
           context: ./analytic-service
           push: true
-          tags: ghcr.io/${{ github.repository }}/analytic-service:${{ github.sha }}
+          tags: ghcr.io/${{ env.IMAGE_REPOSITORY }}/analytic-service:${{ github.sha }}
 
       - name: Build and push api-gateway
         uses: docker/build-push-action@v7
         with:
           context: ./api-gateway
           push: true
-          tags: ghcr.io/${{ github.repository }}/api-gateway:${{ github.sha }}
+          tags: ghcr.io/${{ env.IMAGE_REPOSITORY }}/api-gateway:${{ github.sha }}
