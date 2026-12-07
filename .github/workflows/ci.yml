@@ -39,3 +39,56 @@ jobs:
 
       - name: Build and test
         run: mvn clean verify
+  docker:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push patient-service
+        uses: docker/build-push-action@v7
+        with:
+          context: ./patient-service
+          push: true
+          tags: ghcr.io/${{ github.repository }}/patient-service:${{ github.sha }}
+
+      - name: Build and push billing-service
+        uses: docker/build-push-action@v7
+        with:
+          context: ./billing-service
+          push: true
+          tags: ghcr.io/${{ github.repository }}/billing-service:${{ github.sha }}
+
+      - name: Build and push auth-service
+        uses: docker/build-push-action@v7
+        with:
+          context: ./auth-service
+          push: true
+          tags: ghcr.io/${{ github.repository }}/auth-service:${{ github.sha }}
+
+      - name: Build and push analytic-service
+        uses: docker/build-push-action@v7
+        with:
+          context: ./analytic-service
+          push: true
+          tags: ghcr.io/${{ github.repository }}/analytic-service:${{ github.sha }}
+
+      - name: Build and push api-gateway
+        uses: docker/build-push-action@v7
+        with:
+          context: ./api-gateway
+          push: true
+          tags: ghcr.io/${{ github.repository }}/api-gateway:${{ github.sha }}
